@@ -13,7 +13,7 @@ Read `references/howwe-model.md` and `references/report-practice.md` before you 
 
 - Call `get_current_user`, then `list_tenants`. If the user can read several tenants, ask once which unit is meant.
 - Load the customer profile as described in `references/report-practice.md`.
-- Find the owner with `list_users` (`nameContains`) and confirm with `read_users` if several match.
+- Find the owner with `list_users` (`nameContains`); if several match, ask which one. Read the owner with `read_users`, which also gives their role in their own words (`description`) when they have written one. Use the role as context for where the manager can help, never as a judgement of the person.
 - Find the owner's initiatives with `get_user_assignments` for the owner's user id and tenant, with types limited to initiatives. If there are several, cover all of them or ask which one the conversation is about.
 - **Whenever this step has to ask** (which unit, which owner, which initiative), put the format question in the same message, as in "Before you build" in `references/report-practice.md`. When the owner's initiatives come only after the owner is settled, ask which initiative together with the format if the format is still open.
 
@@ -21,7 +21,7 @@ Read `references/howwe-model.md` and `references/report-practice.md` before you 
 
 - `read_initiative_tree` per initiative the owner holds, with activities, skipping any that already appear inside another's tree: sub-initiatives, milestones, aggregate targets, activities and the teams behind them.
 - `read_initiatives` for purpose and objectives.
-- `read_migs` for the goals each initiative supports, following `supports`.
+- `read_goals` for the goals each initiative supports, following `supports`.
 - `list_contributing_teams`, then `list_team_acceleration_meetings` once per distinct team: when each team last held its acceleration meeting.
 - The brief from the previous conversation, when it is in the conversation or files: what was agreed and what was to be followed up.
 

@@ -1,11 +1,11 @@
 ---
 name: report-progress
-description: Update Howwe from the conversation, always showing the changes and waiting for a yes before writing. Report progress or an outcome on an activity, report a goal's actual, commit to activities for the coming period, tick off kept commitments, add a new activity, or mark an activity or milestone as done. Use for "report our progress", "log that we did", "we reached", "we did what we promised", "mark the milestone as done", "add an activity", "commit to an activity", "what we will do before the next stand-up", "rapportera utfall", "bocka av", "lägg upp en aktivitet", "vi har nått".
+description: Update Howwe from the conversation, always showing the changes and waiting for a yes before writing. Report progress or an outcome on an activity, report a goal's actual, commit to activities for the coming period, tick off kept commitments, add new activities, mark activities or milestones as done, or save your own role and responsibility. Use for "report our progress", "log that we did", "we reached", "we did what we promised", "mark the milestone as done", "add an activity", "commit to an activity", "what we will do before the next stand-up", "save my role", "update my role", "rapportera utfall", "bocka av", "klarmarkera", "lägg upp en aktivitet", "vi har nått", "spara min roll", "uppdatera min roll".
 ---
 
 # Report progress
 
-Let a team keep Howwe up to date straight from the conversation: outcomes, goal actuals, commitments, new activities and completed items. Nothing is written until the user has seen exactly what will change and said yes.
+Let a team keep Howwe up to date straight from the conversation: outcomes, goal actuals, commitments, new activities and completed items, and let each person keep their own role current. Nothing is written until the user has seen exactly what will change and said yes.
 
 Read `references/writing-to-howwe.md` and `references/howwe-model.md` before you start. Follow both. The writing rules apply to every change, including small ones.
 
@@ -20,15 +20,16 @@ Read `references/writing-to-howwe.md` and `references/howwe-model.md` before you
 | The user says | Tool | Read first |
 |---|---|---|
 | What was done, or how much, on an activity | `create_activity_report` (value and/or note) | `read_activities` with commitments and reports, for the unit and earlier reports |
-| What a goal reached in a period | `report_mig_actual` | `read_migs`, for the period's `targetDate`, the rev and any actual it replaces |
+| What a goal reached in a period | `report_goal_actual` | `read_goals`, for the period's `targetDate`, the rev and any actual it replaces |
 | What the team will do before the next meeting | `create_activity_commitment` | the activity, to check that it has an assignee and a target |
 | A promise from the last meeting is kept | `complete_activity_commitment` | `read_activities` with commitments and reports, for the commitment id and the rev |
-| A new piece of work | `create_activity`, with `assigneeId` | the team, the initiative or milestone it supports, and who owns it. Ask for the owner: without one the activity cannot be committed to |
-| The work itself is finished for good | `complete_item` for an activity or milestone | the item with its `read_*` tool, for the rev |
+| New pieces of work | `create_activities`, one call for all of them, each with its `assigneeId` | the team, the initiative or milestone each supports, and who owns it. Ask for the owner: without one an activity cannot be committed to |
+| The work itself is finished for good | `complete_items`, one call per item type (activities or milestones) | the items with their `read_*` tool, for the revs |
+| Their own role, stated outright or asked to be saved | `update_user` with `description` alone, as "The user's own role" in `references/writing-to-howwe.md` says | `get_current_user` right before writing, for the tenant, the rev and the description it replaces |
 
 A report on a commitment counts towards it: pass the `commitmentId` when the user reports on what they committed to.
 
-**A kept promise is not a finished activity.** "We did what we promised" ticks off the commitment with `complete_activity_commitment`; the activity stays open for the next period. Use `complete_item` on an activity only when the user says the work as a whole is done or will not continue. When it is unclear which they mean, ask.
+**A kept promise is not a finished activity.** "We did what we promised" ticks off the commitment with `complete_activity_commitment`; the activity stays open for the next period. Use `complete_items` on an activity only when the user says the work as a whole is done or will not continue. When it is unclear which they mean, ask.
 
 ## 3. Show, confirm, write
 

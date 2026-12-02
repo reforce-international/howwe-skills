@@ -17,11 +17,21 @@ Ask again for each new batch of changes. A yes covers the list it answered, neve
 ## Writing safely
 
 - **Read before you change.** Tools that change an item need its `rev`. Take it from a `read_*` call or the answer of the change before, never from memory. When a call is refused because the item has changed, read it again, show the user what changed and ask before retrying.
+- **Batches are all or nothing.** `create_activities`, `complete_items` and the other batch tools check every item before writing any: a call refused for one item writes none, and the refusal names the items it was refused for. Correct those, show the list again and ask. When an error names no item after a create, check in Howwe before calling again, or the items may be made twice.
 - **Reports add, they do not replace.** `create_activity_report` logs an increment, not a new total. When the user gives a total ("we are at 40 now"), work out the increment from the activity's reports and show both numbers.
-- **Goal actuals replace.** `report_mig_actual` replaces any actual already in that period. Read the goal first with `read_migs` and show the number it replaces. When the goal takes its actuals from an external source (`externallyUpdated`), say that a later sync may overwrite the number.
+- **Goal actuals replace.** `report_goal_actual` replaces any actual already in that period. Read the goal first with `read_goals` and show the number it replaces. When the goal takes its actuals from an external source (`externallyUpdated`), say that a later sync may overwrite the number.
 - **Commitments need an assignee.** An activity without an assignee cannot be committed to. Ask who owns it rather than guessing.
 - **Never create a user, delete or archive anything** from these skills. When the user asks for that, explain that it is done in the Howwe app, or by asking for it directly in a separate request.
+- **A user: only their own role.** `update_user` is for one thing here, saving the user's own role, as below. Never their name, email or language, and never another person.
 - **The user's own rights apply.** Howwe only lets the user change what they may change in the app. When a call is refused for lack of rights, say so and suggest who can do it.
+
+## The user's own role
+
+A user's role in their own words is their `description` in Howwe (see "Roles and responsibilities" in `howwe-model.md`). Save it only when the user states their role outright or asks to save it, never from a passing remark.
+
+1. Call `get_current_user` right before writing, for the user's `tenantId`, `id`, `rev` and current `description`. Take the tenant from there, not from `list_tenants`, since an admin can read several.
+2. Show the current text, when there is one, and the new one, which replaces it whole. Say that colleagues can read it in Howwe, and that the app and Howwe's assistant use it to fit their help to the user.
+3. After a yes, call `update_user` with `tenantId`, `userId`, `rev` and `description` alone, between 2 and 1024 characters.
 
 ## Language
 
