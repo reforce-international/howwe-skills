@@ -37,7 +37,8 @@ This applies to reports delivered as a document. Each report skill names its for
 ## Working with the data
 
 - Save the raw tool answers when you can, and do counts, dates and percentages in code. When you cannot run code, count from the data and keep the counts visible while you write.
-- Today's date decides what is overdue and what is due in the next 30 or 60 days. State the date the report is based on.
+- Each item's `overdue` says what is overdue, and its `deadlineDate` (an initiative's `endDate`) against today's date what is due in the next 30 or 60 days. State the date the report is based on.
+- In a web page, Word, PowerPoint or PDF report, link the items you name to their `url`, so that readers who use Howwe can open them there.
 
 ## Writing rules
 

@@ -9,9 +9,11 @@ The difference between a generic report and one that fits the customer is contex
 
 The profile belongs to the customer. It never goes into this repository.
 
+The profile holds how the customer wants to be reported to. Three things stay out of it, since Howwe holds them in the words of those they describe and the skills read them live: what the company does, what each team is responsible for, and each person's role (see "Roles and responsibilities" in `references/howwe-model.md`). That keeps one place to update them. The plan and its owners are different: the profile keeps them as a dated snapshot, as below.
+
 ## 1. Start from Howwe
 
-- Call `get_current_user` and `list_tenants`. One profile can cover several tenants of the same customer; ask which ones belong together.
+- Call `get_current_user` and `list_tenants`. One profile can cover several tenants of the same customer; ask which ones belong together. Read each tenant's `description`, what the company says it does, as background for the questions below.
 - Per tenant: `get_strategic_plan` for the published plan's title, vision and horizon (not the workshop draft); `list_strategic_goals`, and `read_goals` on them for units and period types; `list_initiatives` for the strategic initiatives (`strategic: true`) and their owners; `accelerationMeetingName` from `list_tenants`.
 - Fill in everything this answers in `references/profile-template.md`. Mark it as "from Howwe" with today's date: owners and initiatives change, so the profile records them as a snapshot and the reports always verify them live.
 
@@ -27,6 +29,8 @@ Ask in one message, as a short numbered list, only for what is still missing:
 6. Template: colours, fonts, logo, or a file to take them from.
 
 Also use what you already know from the conversation, attached files (earlier reports, presentations, strategy documents) and memory. Anything from earlier reports the user liked is the best guide to what they expect.
+
+When the user states their own role along the way, keep it out of the profile and offer to save it in Howwe with the report-progress skill. Other people's roles stay out too, since Howwe has each person's own. Who receives the reports and what each recipient wants (question 5) still belongs in the profile.
 
 ## 3. Write and save it
 

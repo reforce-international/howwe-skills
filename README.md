@@ -42,7 +42,7 @@ tools.snapshot.json               known MCP tool names for the contract test
 |---|---|
 | `stand-up-brief` | Brief per team before the acceleration meeting |
 | `my-week` | What is late, due and promised, for one person |
-| `report-progress` | Report outcomes and goal actuals, commit, add activities, mark items done. Shows every change and waits for a yes |
+| `report-progress` | Report outcomes and goal actuals, commit, add activities, mark items done, save your own role. Shows every change and waits for a yes |
 | `initiative-status` | How one initiative is going |
 | `status-report` | Status report for a company's or unit's leadership team |
 | `board-report` | Board report: the plan and progress for the board or AU, and for group management or a steering group |
@@ -61,6 +61,6 @@ bash scripts/build.sh            # zips per skill in dist/
 
 CI runs all five on every push and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
 
-Rule for the MCP server: tools are never renamed or removed, only deprecated.
+The MCP server does rename and replace tools: in November 2026 the goal tools took the app's words and the single-item write tools became batch tools (`create_activity` became `create_activities`, `complete_item` became `complete_items`). Without the secret, CI cannot see such a change, so run `HOWWE_MCP_TOKEN=... python3 scripts/check_tools.py` against the live server before merging, and refresh the snapshot with `--update-snapshot`. Customers on ChatGPT and Copilot install the zips by hand, so tell them to upload new ones after a release.
 
 Merging to `main` publishes to customers, since Claude picks up plugin updates from this repository.

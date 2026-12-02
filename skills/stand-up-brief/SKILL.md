@@ -21,7 +21,7 @@ Read `references/howwe-model.md` before you start, and follow it. From `referenc
 
 ## 2. Get the data
 
-- `list_team_activities` with commitments and reports: what was committed at the last meeting, what was reported since, and what is still open.
+- `list_team_activities` with commitments and reports: what was committed at the last meeting, what was reported since, and what is still open. When the answer is cut short (`truncated`), list the activities without commitments and reports and read the ones you need with `read_activities`. Do not narrow the list with `deadlineFrom` or `deadlineTo` here: they leave out activities without a deadline, and those committed to for this period but due later.
 - `list_team_aggregate_targets`: the team's shared numbers.
 - `list_team_milestones`: the milestones the team works on, with deadlines.
 - `list_team_goals` and `read_goals`: the team's own goals, when it has any.
