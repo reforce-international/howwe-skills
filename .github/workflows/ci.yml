@@ -31,8 +31,8 @@ jobs:
       - name: Build skill zips
         run: bash scripts/build.sh
       - name: Build OpenAI plugin zip
-        run: bash scripts/build_openai.sh
+        run: bash openai/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: skill-zips
-          path: dist/*.zip
+          name: packages
+          path: dist/**/*.zip

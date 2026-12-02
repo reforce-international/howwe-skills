@@ -21,9 +21,9 @@ Read `references/writing-to-howwe.md` and `references/howwe-model.md` before you
 |---|---|---|
 | What was done, or how much, on an activity | `create_activity_report` (value and/or note) | `read_activities` with commitments and reports, for the unit and earlier reports |
 | What a goal reached in a period | `report_goal_actual` | `read_goals`, for the period's `targetDate`, the rev and any actual it replaces |
-| What the team will do before the next meeting | `create_activity_commitment` | the activity, to check that it has an assignee and a target |
+| What the team will do before the next meeting | `create_activity_commitment` | the activity, to check that it has an assignee, and whether it has a target: only then does the commitment take an amount |
 | A promise from the last meeting is kept | `complete_activity_commitment` | `read_activities` with commitments and reports, for the commitment id and the rev |
-| New pieces of work | `create_activities`, one call for all of them, each with its `assigneeId` | the team, the initiative or milestone each supports, and who owns it. Ask for the owner: without one an activity cannot be committed to |
+| New pieces of work | `create_activities`, one call for all of them, each with its `assigneeId` | the team, the initiative or milestone each supports, and who owns it. An activity can support an initiative or a milestone, never a goal or a Team Activity: when the user names one of those, ask which initiative or milestone it moves. Ask for the owner: without one an activity cannot be committed to |
 | The work itself is finished for good | `complete_items`, one call per item type (activities or milestones) | the items with their `read_*` tool, for the revs |
 | Their own role, stated outright or asked to be saved | `update_user` with `description` alone, as "The user's own role" in `references/writing-to-howwe.md` says | `get_current_user` right before writing, for the tenant, the rev and the description it replaces |
 

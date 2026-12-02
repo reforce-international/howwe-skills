@@ -13,19 +13,22 @@ skills/<name>/agents/openai.yaml  optional ChatGPT display metadata
 .claude-plugin/plugin.json        Claude plugin manifest
 .claude-plugin/marketplace.json   lets this repo act as a Claude marketplace
 .mcp.json                         Howwe MCP connector for the Claude plugin
-openai/plugin.json                OpenAI Plugin Directory manifest: listing, review test cases
-openai/mcp.json                   Howwe MCP connector for the OpenAI plugin
-openai/assets/                    OpenAI listing logo
+openai/                           the OpenAI plugin: its package, build and publishing notes
+scripts/                          checks, and the zips per skill
 tools.snapshot.json               known MCP tool names for the contract test
 ```
+
+Each AI vendor that takes an uploaded package has a folder of its own: the package's sources, a `build.sh` that writes `dist/<vendor>/`, and a README on publishing it. The Microsoft 365 connector will go in `microsoft/` the same way. Claude is the exception: it installs the plugin straight from this repository, and its directory and marketplaces need the skills as real files inside the plugin's folder, without symbolic links. So the Claude plugin is the repository root and reads `skills/` where it is, instead of keeping a second copy of every skill in a folder of its own.
+
+`agents/openai.yaml` stays in each skill, since that is where OpenAI's tools look for it.
 
 ## Install
 
 **Claude.** Install the Howwe plugin from the Claude directory. Before it is listed, an admin can add this repository as a plugin marketplace and make the plugin required for the organization.
 
-**ChatGPT.** Install the Howwe plugin from the plugin directory. Until the skills are part of it, upload `dist/<skill>.zip` under Skills.
+**ChatGPT.** Install the Howwe plugin from the plugin directory. Until the skills are part of it, upload `dist/skills/<skill>.zip` under Skills.
 
-**Microsoft Copilot Studio.** Add the skill to an agent under Skills, using `dist/<skill>.zip`.
+**Microsoft Copilot Studio.** Add the skill to an agent under Skills, using `dist/skills/<skill>.zip`.
 
 ## Writing skills
 
@@ -59,22 +62,16 @@ python3 scripts/check_descriptions.py  # frontmatter passes claude.ai's upload r
 python3 scripts/check_tools.py   # tool names in skills exist on the MCP server
 bash scripts/check_shared.sh     # shared references are identical in every skill
 claude plugin validate .         # Claude plugin structure
-bash scripts/build.sh            # zips per skill in dist/
-bash scripts/build_openai.sh     # the OpenAI plugin, dist/howwe-openai.zip
+bash scripts/build.sh            # zips per skill in dist/skills/
+bash openai/build.sh             # the OpenAI plugin, dist/openai/howwe.zip
 ```
 
-CI runs all five on every push and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
+CI runs all of them on every push and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
 
 The MCP server does rename and replace tools: in November 2026 the goal tools took the app's words and the single-item write tools became batch tools (`create_activity` became `create_activities`, `complete_item` became `complete_items`). Without the secret, CI cannot see such a change, so run `HOWWE_MCP_TOKEN=... python3 scripts/check_tools.py` against the live server before merging, and refresh the snapshot with `--update-snapshot`. Customers on ChatGPT and Copilot install the zips by hand, so tell them to upload new ones after a release.
 
-Merging to `main` publishes to customers, since Claude picks up plugin updates from this repository.
+## Publishing
 
-## OpenAI Plugin Directory
+**Claude.** Merging to `main` publishes to the marketplaces that read this repository. In Anthropic's directory the plugin is a submission of its own, a plugin bundle from this repository's root, separate from the Howwe connector's listing. Submitted from the same organization as the connector, the two can be paired.
 
-The listing in ChatGPT and Codex is `dist/howwe-openai.zip`, uploaded at [platform.openai.com/plugins](https://platform.openai.com/plugins) with **With MCP**, never **Skills only**. Merging does not publish it: every new ZIP is a package version that OpenAI reviews.
-
-- It holds the MCP server only. `build_openai.sh --with-skills` adds `skills/`, which is how the skills join the same listing later. The other way round is not possible: an MCP server cannot be added to a plugin published with skills only.
-- Raise `version` in `openai/plugin.json` for every upload; OpenAI refuses an unchanged version.
-- Changes to the MCP server's tools need no upload: OpenAI scans the server daily, or on **Rescan**, and new tools go live once approved. Its URL cannot change without OpenAI support.
-- Nothing in the ZIP may run on the user's computer, such as a script, or the plugin is listed as desktop only.
-- Reviewer credentials and the demo video URL go in the portal's review form, never in the ZIP.
+**OpenAI.** See [`openai/README.md`](openai/README.md). Merging does not publish there: every new package is reviewed.
