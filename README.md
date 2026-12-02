@@ -13,6 +13,9 @@ skills/<name>/agents/openai.yaml  optional ChatGPT display metadata
 .claude-plugin/plugin.json        Claude plugin manifest
 .claude-plugin/marketplace.json   lets this repo act as a Claude marketplace
 .mcp.json                         Howwe MCP connector for the Claude plugin
+openai/plugin.json                OpenAI Plugin Directory manifest: listing, review test cases
+openai/mcp.json                   Howwe MCP connector for the OpenAI plugin
+openai/assets/                    OpenAI listing logo
 tools.snapshot.json               known MCP tool names for the contract test
 ```
 
@@ -20,7 +23,7 @@ tools.snapshot.json               known MCP tool names for the contract test
 
 **Claude.** Install the Howwe plugin from the Claude directory. Before it is listed, an admin can add this repository as a plugin marketplace and make the plugin required for the organization.
 
-**ChatGPT.** Upload `dist/<skill>.zip` under Skills.
+**ChatGPT.** Install the Howwe plugin from the plugin directory. Until the skills are part of it, upload `dist/<skill>.zip` under Skills.
 
 **Microsoft Copilot Studio.** Add the skill to an agent under Skills, using `dist/<skill>.zip`.
 
@@ -57,6 +60,7 @@ python3 scripts/check_tools.py   # tool names in skills exist on the MCP server
 bash scripts/check_shared.sh     # shared references are identical in every skill
 claude plugin validate .         # Claude plugin structure
 bash scripts/build.sh            # zips per skill in dist/
+bash scripts/build_openai.sh     # the OpenAI plugin, dist/howwe-openai.zip
 ```
 
 CI runs all five on every push and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
@@ -64,3 +68,13 @@ CI runs all five on every push and every weekday morning. With the `HOWWE_MCP_TO
 The MCP server does rename and replace tools: in November 2026 the goal tools took the app's words and the single-item write tools became batch tools (`create_activity` became `create_activities`, `complete_item` became `complete_items`). Without the secret, CI cannot see such a change, so run `HOWWE_MCP_TOKEN=... python3 scripts/check_tools.py` against the live server before merging, and refresh the snapshot with `--update-snapshot`. Customers on ChatGPT and Copilot install the zips by hand, so tell them to upload new ones after a release.
 
 Merging to `main` publishes to customers, since Claude picks up plugin updates from this repository.
+
+## OpenAI Plugin Directory
+
+The listing in ChatGPT and Codex is `dist/howwe-openai.zip`, uploaded at [platform.openai.com/plugins](https://platform.openai.com/plugins) with **With MCP**, never **Skills only**. Merging does not publish it: every new ZIP is a package version that OpenAI reviews.
+
+- It holds the MCP server only. `build_openai.sh --with-skills` adds `skills/`, which is how the skills join the same listing later. The other way round is not possible: an MCP server cannot be added to a plugin published with skills only.
+- Raise `version` in `openai/plugin.json` for every upload; OpenAI refuses an unchanged version.
+- Changes to the MCP server's tools need no upload: OpenAI scans the server daily, or on **Rescan**, and new tools go live once approved. Its URL cannot change without OpenAI support.
+- Nothing in the ZIP may run on the user's computer, such as a script, or the plugin is listed as desktop only.
+- Reviewer credentials and the demo video URL go in the portal's review form, never in the ZIP.
