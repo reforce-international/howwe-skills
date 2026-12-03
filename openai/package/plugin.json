@@ -1,0 +1,102 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "howwe",
+  "version": "1.0.0",
+  "description": "Strategy execution with Howwe: see your own work, follow goals and initiatives, prepare acceleration meetings and report progress, all from live Howwe data.",
+  "author": {
+    "name": "Howwe Technologies",
+    "url": "https://www.howwe.io"
+  },
+  "homepage": "https://www.howwe.io",
+  "license": "MIT",
+  "keywords": [
+    "strategy",
+    "okr",
+    "initiatives",
+    "execution",
+    "howwe"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Howwe",
+        "shortDescription": "Strategy execution with Howwe",
+        "longDescription": "Howwe is where your organization runs its strategy: the strategic plan, goals, initiatives and milestones, and the activities teams commit to at their recurring acceleration meetings. This plugin connects ChatGPT to your Howwe account, so you can ask about that work and keep it up to date in plain language.\n\nAsk what is on your plate and what is overdue, how a goal or initiative is progressing, what your team committed to at its last acceleration meeting, or for an overview of the strategic plan. When you ask it to, it also reports progress and goal actuals, makes and completes commitments, creates and updates initiatives, milestones, activities and goals, and manages teams and their members.\n\nYou sign in with your own Howwe account. The plugin sees and changes only what that account may see and change in Howwe.",
+        "developerName": "Howwe Technologies",
+        "category": "Business & Operations",
+        "capabilities": [
+          "See your own initiatives, milestones and activities, and what is overdue",
+          "Follow goals, initiatives and the strategic plan",
+          "Prepare and follow up acceleration meetings",
+          "Report progress, goal actuals and commitments",
+          "Create and update initiatives, milestones, activities and goals",
+          "Manage teams and team members"
+        ],
+        "websiteURL": "https://www.howwe.io",
+        "supportURL": "https://help.howwe.io",
+        "privacyPolicyURL": "https://www.howwe.io/legal/privacy",
+        "termsOfServiceURL": "https://www.howwe.io/legal/terms",
+        "defaultPrompt": [
+          "What am I working on, and what is overdue?",
+          "How are our strategic goals progressing?",
+          "What did my team commit to at our last meeting?"
+        ],
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "The signed-in user asks for their own open work and what is late.",
+              "prompt": "What am I working on in Howwe right now, and is anything overdue?",
+              "tools_triggered": ["get_user_assignments"],
+              "expected_behavior": "Lists the user's open initiatives, milestones and activities with their due dates and points out the ones that are overdue. Changes nothing."
+            },
+            {
+              "description": "An overview of the organization's strategic goals.",
+              "prompt": "Give me an overview of our strategic goals in Howwe and how they are progressing.",
+              "tools_triggered": ["list_tenants", "list_strategic_goals"],
+              "expected_behavior": "Names the organization's strategic goals with their targets and latest reported actuals, and says which are behind. Changes nothing."
+            },
+            {
+              "description": "The initiatives of the organization and the milestones under them.",
+              "prompt": "Show me our initiatives in Howwe with the milestones under each, and flag anything that is late.",
+              "tools_triggered": ["list_tenants", "list_initiatives", "read_initiative_tree"],
+              "expected_behavior": "Lists the initiatives with their milestones and deadlines, and marks the milestones and initiatives that are overdue. Changes nothing."
+            },
+            {
+              "description": "The user's team's acceleration meetings and what the team committed to.",
+              "prompt": "When is my team's next acceleration meeting in Howwe, and what did we commit to at the last one?",
+              "tools_triggered": ["get_current_user", "list_team_acceleration_meetings", "list_team_activities", "read_activities"],
+              "expected_behavior": "Gives the date of the team's next acceleration meeting, if one is planned, and lists the commitments made at the last one with how far each has come. Changes nothing."
+            },
+            {
+              "description": "A write: the user adds a milestone to an initiative they own.",
+              "prompt": "In Howwe, add a milestone called 'Pilot customer signed', due 2027-03-31, to the first initiative I own.",
+              "tools_triggered": ["get_user_assignments", "create_milestones"],
+              "expected_behavior": "Finds the user's initiative, creates the milestone with that name and due date under it, and answers with the new milestone and its link."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A general question with no Howwe data in it.",
+              "prompt": "What is the weather in Stockholm tomorrow?"
+            },
+            {
+              "description": "General knowledge about goal setting, not the user's Howwe data.",
+              "prompt": "Explain the difference between OKRs and KPIs in general terms."
+            },
+            {
+              "description": "Writing help that needs nothing from Howwe.",
+              "prompt": "Draft a short email inviting my team to a kick-off lunch on Friday."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release: the Howwe MCP server, so ChatGPT can read and update your Howwe goals, initiatives, milestones, activities, commitments and teams."
+      }
+    }
+  }
+}

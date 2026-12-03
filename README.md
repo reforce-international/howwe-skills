@@ -11,18 +11,28 @@ skills/<name>/SKILL.md            the skill (open Agent Skills format)
 skills/<name>/references/         Howwe methodology the skill reads
 skills/<name>/agents/openai.yaml  optional ChatGPT display metadata
 .claude-plugin/plugin.json        Claude plugin manifest
+.claude-plugin/icon.png           Claude plugin icon, 2048×2048
 .claude-plugin/marketplace.json   lets this repo act as a Claude marketplace
 .mcp.json                         Howwe MCP connector for the Claude plugin
+openai/                           the OpenAI plugin: its package, build and publishing notes
+microsoft/                        the Microsoft 365 Copilot connector: its package, build and publishing notes
+scripts/                          checks, and the zips per skill
 tools.snapshot.json               known MCP tool names for the contract test
 ```
+
+Each AI vendor that takes an uploaded package has a folder of its own: the package's sources, a `build.sh` that writes `dist/<vendor>/`, and a README on publishing it. Claude is the exception: it installs the plugin straight from this repository, and its directory and marketplaces need the skills as real files inside the plugin's folder, without symbolic links. So the Claude plugin is the repository root and reads `skills/` where it is, instead of keeping a second copy of every skill in a folder of its own.
+
+`agents/openai.yaml` stays in each skill, since that is where OpenAI's tools look for it.
 
 ## Install
 
 **Claude.** Install the Howwe plugin from the Claude directory. Before it is listed, an admin can add this repository as a plugin marketplace and make the plugin required for the organization.
 
-**ChatGPT.** Upload `dist/<skill>.zip` under Skills.
+**ChatGPT.** Install the Howwe plugin from the plugin directory. Until the skills are part of it, upload `dist/skills/<skill>.zip` under Skills.
 
-**Microsoft Copilot Studio.** Add the skill to an agent under Skills, using `dist/<skill>.zip`.
+**Microsoft 365 Copilot.** Add the Howwe connector from the Connectors Gallery, once an admin has approved it for the organization.
+
+**Microsoft Copilot Studio.** Add the skill to an agent under Skills, using `dist/skills/<skill>.zip`.
 
 ## Writing skills
 
@@ -56,11 +66,19 @@ python3 scripts/check_descriptions.py  # frontmatter passes claude.ai's upload r
 python3 scripts/check_tools.py   # tool names in skills exist on the MCP server
 bash scripts/check_shared.sh     # shared references are identical in every skill
 claude plugin validate .         # Claude plugin structure
-bash scripts/build.sh            # zips per skill in dist/
+bash scripts/build.sh            # zips per skill in dist/skills/
+bash openai/build.sh             # the OpenAI plugin, dist/openai/howwe.zip
+bash microsoft/build.sh          # the Microsoft 365 app package, dist/microsoft/howwe.zip
 ```
 
-CI runs all five on every push and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
+CI runs all of them on every push and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
 
 The MCP server does rename and replace tools: in November 2026 the goal tools took the app's words and the single-item write tools became batch tools (`create_activity` became `create_activities`, `complete_item` became `complete_items`). Without the secret, CI cannot see such a change, so run `HOWWE_MCP_TOKEN=... python3 scripts/check_tools.py` against the live server before merging, and refresh the snapshot with `--update-snapshot`. Customers on ChatGPT and Copilot install the zips by hand, so tell them to upload new ones after a release.
 
-Merging to `main` publishes to customers, since Claude picks up plugin updates from this repository.
+## Publishing
+
+**Claude.** Merging to `main` publishes to the marketplaces that read this repository. In Anthropic's directory the plugin is a submission of its own, a plugin bundle from this repository's root, separate from the Howwe connector's listing. Submitted from the same organization as the connector, the two can be paired.
+
+**OpenAI.** See [`openai/README.md`](openai/README.md). Merging does not publish there: every new package is reviewed.
+
+**Microsoft.** See [`microsoft/README.md`](microsoft/README.md). Merging does not publish there either: every new package is certified in Partner Center.
