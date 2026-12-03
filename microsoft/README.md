@@ -7,14 +7,11 @@ bash microsoft/build.sh                 # dist/microsoft/howwe.zip, the MCP serv
 bash microsoft/build.sh --with-skills   # the same, with skills/ declared in agentSkills
 ```
 
-## Before the first upload: sign-in
+## Sign-in
 
-Microsoft signs users in through an OAuth client registration of its own. It uses neither client ID metadata documents nor, since Auth0 has no registration endpoint, dynamic registration, so it needs an Auth0 application of its own.
+Microsoft signs users in through an OAuth client registration of its own, made in the [Teams Developer Portal](https://dev.teams.microsoft.com) under **Tools** > **OAuth client registration**. It uses neither client ID metadata documents nor, since Auth0 has no registration endpoint, dynamic registration, so the registration holds the client ID and secret of an Auth0 application of its own, whose callback is `https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect`.
 
-1. In Auth0, create an application for Microsoft with the callback `https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect`.
-2. In the [Teams Developer Portal](https://dev.teams.microsoft.com), under **Tools** > **OAuth client registration**, add a registration with that application's client ID and secret, the authorization endpoint `https://login.howwe.io/authorize`, the token and refresh endpoint `https://login.howwe.io/oauth/token`, and the scopes `openid profile email offline_access`. Turn on PKCE, and allow its use by any Microsoft 365 organization.
-3. The access token must carry the API's audience, `https://api.howwe.io/`, the `resource` in `https://api.howwe.io/.well-known/oauth-protected-resource`; the API refuses any other. Microsoft's documentation does not say that it sends an audience or a resource, so check a token, and add `?audience=https://api.howwe.io/` to the authorization endpoint if it lacks one.
-4. Put the registration ID the portal shows in `referenceId` in `package/manifest.json`. It names the registration and is no secret. The build warns while the placeholder is there.
+`referenceId` in `package/manifest.json` is that registration's ID. It names the registration and is no secret. The registration must allow its use by any Microsoft 365 organization, or the connector signs in only in Howwe's own tenant. Adding the MCP server to Microsoft 365 Copilot by hand with this registration works.
 
 ## Publishing
 

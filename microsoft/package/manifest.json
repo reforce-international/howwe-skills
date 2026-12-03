@@ -31,7 +31,7 @@
           "mcpServerUrl": "https://api.howwe.io/v1/mcp",
           "authorization": {
             "type": "OAuthPluginVault",
-            "referenceId": "REPLACE-WITH-OAUTH-CLIENT-REGISTRATION-ID"
+            "referenceId": "MjhjMTdlNmQtMTYwMC00ZDg0LTkzNjUtNDZjYzE4YTJlYTU4IyNhZWEzY2ZkNS1jY2IxLTQzN2QtOGVlMy0zYzcyZGRjYzUzMGU="
           }
         }
       }

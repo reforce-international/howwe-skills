@@ -26,8 +26,5 @@ manifest["agentSkills"] = [{"folder": f"./skills/{d.name}"} for d in sorted((sta
 EOF
 fi
 python3 -m json.tool "$stage/manifest.json" >/dev/null
-if grep -q 'REPLACE-WITH-OAUTH-CLIENT-REGISTRATION-ID' "$stage/manifest.json"; then
-  echo "warning: manifest.json still has the placeholder referenceId; see microsoft/README.md before uploading" >&2
-fi
 (cd "$stage" && zip -qr ../howwe.zip . -x '*.DS_Store')
 echo "$out/howwe.zip"
