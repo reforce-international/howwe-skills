@@ -1,6 +1,6 @@
 # OpenAI Plugin Directory
 
-The Howwe plugin for ChatGPT and Codex. `package/` is the root of the ZIP: `plugin.json` holds the listing and the review test cases, `mcp.json` the Howwe MCP server and how users sign in to it, and `assets/` the logo.
+The Howwe plugin for ChatGPT and Codex. `package/` is the root of the ZIP: `plugin.json` holds the listing and the review test cases, `mcp.json` the Howwe MCP server and how users sign in to it, and `assets/` the logo. The build adds the repository's `LICENSE` and `NOTICE`.
 
 ```
 bash openai/build.sh                 # dist/openai/howwe.zip, the MCP server only

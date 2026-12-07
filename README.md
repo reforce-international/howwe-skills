@@ -1,84 +1,54 @@
-# Howwe skills
+# Howwe for Claude
 
-Skills for working with Howwe in Claude, ChatGPT and Microsoft Copilot. One source of truth for the methodology, packaged per platform.
+Howwe is where your organization runs its strategy: the strategic plan, goals, initiatives and milestones, and the activities teams commit to at their recurring Strategy Stand-up. This plugin connects Claude to your Howwe account and teaches it how Howwe works, so you can ask about that work, prepare meetings and reports, and keep Howwe up to date in plain language.
 
-The skills use the [Howwe MCP server](https://claude.ai/directory/howwe) (`https://api.howwe.io/v1/mcp`). Every user signs in with their own Howwe account.
+## What it helps you with
 
-## Structure
-
-```
-skills/<name>/SKILL.md            the skill (open Agent Skills format)
-skills/<name>/references/         Howwe methodology the skill reads
-skills/<name>/agents/openai.yaml  optional ChatGPT display metadata
-.claude-plugin/plugin.json        Claude plugin manifest
-.claude-plugin/icon.png           Claude plugin icon, 2048×2048
-.claude-plugin/marketplace.json   lets this repo act as a Claude marketplace
-.mcp.json                         Howwe MCP connector for the Claude plugin
-openai/                           the OpenAI plugin: its package, build and publishing notes
-microsoft/                        the Microsoft 365 Copilot connector: its package, build and publishing notes
-scripts/                          checks, and the zips per skill
-tools.snapshot.json               known MCP tool names for the contract test
-```
-
-Each AI vendor that takes an uploaded package has a folder of its own: the package's sources, a `build.sh` that writes `dist/<vendor>/`, and a README on publishing it. Claude is the exception: it installs the plugin straight from this repository, and its directory and marketplaces need the skills as real files inside the plugin's folder, without symbolic links. So the Claude plugin is the repository root and reads `skills/` where it is, instead of keeping a second copy of every skill in a folder of its own.
-
-`agents/openai.yaml` stays in each skill, since that is where OpenAI's tools look for it.
-
-## Install
-
-**Claude.** Install the Howwe plugin from the Claude directory. Before it is listed, an admin can add this repository as a plugin marketplace and make the plugin required for the organization.
-
-**ChatGPT.** Install the Howwe plugin from the plugin directory. Until the skills are part of it, upload `dist/skills/<skill>.zip` under Skills.
-
-**Microsoft 365 Copilot.** Add the Howwe connector from the Connectors Gallery, once an admin has approved it for the organization.
-
-**Microsoft Copilot Studio.** Add the skill to an agent under Skills, using `dist/skills/<skill>.zip`.
-
-## Writing skills
-
-1. Keep the frontmatter to `name` and `description`. Nothing platform specific.
-2. Refer to Howwe MCP tools by name in backticks, for example `read_initiative_tree`. Never refer to a specific AI product's UI.
-3. Put methodology in `references/`, keep `SKILL.md` short.
-4. No scripts for now. Plain Markdown works everywhere.
-5. Test each skill in Claude, ChatGPT and Copilot before release.
-6. Keep skills customer agnostic. Customer names, people, plans and templates belong in the customer's own profile (see the `customer-profile` skill), never in this public repository.
-7. Shared references (`howwe-model.md`, `report-practice.md`, `writing-to-howwe.md`) are copied into each skill that uses them, since every skill is packaged on its own. Edit one copy and copy it to the others.
-8. Every skill that writes to Howwe follows `writing-to-howwe.md`: show the changes, wait for a yes, then write.
-9. Write for the customer. The skills are the customer's tool: no references to Howwe staff or consultants.
-
-## Skills
-
-| Skill | For |
+| Skill | What you get |
 |---|---|
-| `stand-up-brief` | Brief per team before the acceleration meeting |
-| `my-week` | What is late, due and promised, for one person |
-| `report-progress` | Report outcomes and goal actuals, commit, add activities, mark items done, save your own role. Shows every change and waits for a yes |
-| `initiative-status` | How one initiative is going |
-| `status-report` | Status report for a company's or unit's leadership team |
-| `board-report` | Board report: the plan and progress for the board or AU, and for group management or a steering group |
-| `owner-conversation` | Brief before a one-to-one with an initiative owner |
-| `customer-profile` | The customer's words, goals, routines and template, read by the report skills |
+| `my-week` | What is late, what is due in the next few days and what you have promised, with the goal or initiative each item moves |
+| `stand-up-brief` | A short brief per team before its Strategy Stand-up: what has happened since the last one, what is late or due, and what to decide |
+| `report-progress` | Report outcomes and goal actuals, make and complete commitments, add activities, mark activities and milestones as done, and save your own role. Claude shows every change and waits for your yes |
+| `initiative-status` | How one initiative is going, and what needs attention before a review |
+| `status-report` | A status report on strategy execution for a company's or unit's leadership team |
+| `board-report` | The plan and progress for the board or a board committee, group management or a steering group, ending in the decisions needed |
+| `owner-conversation` | A one-page brief before a one-to-one with an initiative owner, with three questions to raise |
+| `customer-profile` | Your organization's own words, goals, routines and report template, so that reports fit you from the first draft |
 
-## Checks
+Ask in your own words and language, for example:
+
+- "What is on my plate this week?"
+- "Prepare the brief for the sales team's Strategy Stand-up."
+- "How is our pricing initiative going?"
+- "Write a status report for Thursday's leadership meeting."
+- "We signed 12 new customers this week, report it."
+
+Status reports, board reports and briefs before a one-to-one come as PowerPoint, Word, PDF or a web page, in your organization's own terms. Your week and the stand-up brief come straight in the conversation.
+
+## Get started
+
+1. Add the Howwe plugin from the Claude directory. It works in Claude chat, Cowork and Claude Code.
+2. Sign in with your Howwe account when Claude asks.
+3. Ask, for example, "What is on my plate this week?"
+
+You need a Howwe account. In Claude Code you can also install the plugin straight from this repository:
 
 ```
-python3 scripts/check_descriptions.py  # frontmatter passes claude.ai's upload rules
-python3 scripts/check_tools.py   # tool names in skills exist on the MCP server
-bash scripts/check_shared.sh     # shared references are identical in every skill
-claude plugin validate .         # Claude plugin structure
-bash scripts/build.sh            # zips per skill in dist/skills/
-bash openai/build.sh             # the OpenAI plugin, dist/openai/howwe.zip
-bash microsoft/build.sh          # the Microsoft 365 app package, dist/microsoft/howwe.zip
+/plugin marketplace add reforce-international/howwe-skills
+/plugin install howwe@howwe
 ```
 
-CI runs all of them on every push and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
+## Your data
 
-The MCP server does rename and replace tools: in November 2026 the goal tools took the app's words and the single-item write tools became batch tools (`create_activity` became `create_activities`, `complete_item` became `complete_items`). Without the secret, CI cannot see such a change, so run `HOWWE_MCP_TOKEN=... python3 scripts/check_tools.py` against the live server before merging, and refresh the snapshot with `--update-snapshot`. Customers on ChatGPT and Copilot install the zips by hand, so tell them to upload new ones after a release.
+- **One connection.** The plugin connects to Howwe's MCP server at `https://api.howwe.io/v1/mcp` and nothing else. Claude reads and writes through it as the account you signed in with, so it sees and changes only what that account may see and change in the Howwe app.
+- **No programs of its own.** The plugin is skills, written instructions that Claude follows, and the Howwe connector. It has no scripts, hooks or programs. When you ask for a file, Claude makes it with its own tools, as it would without the plugin.
+- **Changes only after your yes.** Before the skills change anything in Howwe, Claude shows exactly what it will write and waits for you to confirm. The skills never create users, delete or archive anything.
+- **Reports stay yours.** A report made as a web page is published as a link that only you can open until you share it, when your Claude app can publish one. Otherwise it comes as a file, like PowerPoint, Word and PDF reports.
+- **Your role, only with your yes.** Claude may offer once to save a sentence or two about your role. After you say yes, it is saved in Howwe as context for the AI assistants that work with Howwe. Assistants used by colleagues in your Howwe organization can read it too, for example when your manager prepares a one-to-one with you, so keep it about your work.
+- **The customer profile stays with you.** It is saved where you choose: as a project file, a document you attach, or in Claude's memory.
 
-## Publishing
+Howwe's [privacy policy](https://www.howwe.io/legal/privacy) and [terms of service](https://www.howwe.io/legal/terms) apply to your Howwe data. For help, see [help.howwe.io](https://help.howwe.io).
 
-**Claude.** Merging to `main` publishes to the marketplaces that read this repository. In Anthropic's directory the plugin is a submission of its own, a plugin bundle from this repository's root, separate from the Howwe connector's listing. Submitted from the same organization as the connector, the two can be paired.
+## About
 
-**OpenAI.** See [`openai/README.md`](openai/README.md). Merging does not publish there: every new package is reviewed.
-
-**Microsoft.** See [`microsoft/README.md`](microsoft/README.md). Merging does not publish there either: every new package is certified in Partner Center.
+Made by [Howwe Technologies](https://howwe.io). Licensed under [Apache 2.0](https://github.com/reforce-international/howwe-skills/blob/main/LICENSE). To change the skills or build the packages, see [CONTRIBUTING.md](https://github.com/reforce-international/howwe-skills/blob/main/CONTRIBUTING.md).

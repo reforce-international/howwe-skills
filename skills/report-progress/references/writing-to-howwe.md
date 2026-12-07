@@ -30,7 +30,7 @@ Ask again for each new batch of changes. A yes covers the list it answered, neve
 A user's role in their own words is their `description` in Howwe (see "Roles and responsibilities" in `howwe-model.md`). Save it only when the user states their role outright or asks to save it, never from a passing remark.
 
 1. Call `get_current_user` right before writing, for the user's `tenantId`, `id`, `rev` and current `description`. Take the tenant from there, not from `list_tenants`, since an admin can read several.
-2. Show the current text, when there is one, and the new one, which replaces it whole. Say that it is saved in Howwe as context for the AI assistants that work with Howwe, the one in the app included, and that it should be about their work, not private matters.
+2. Show the current text, when there is one, and the new one, which replaces it whole. Say that it is saved in Howwe as context for the AI assistants that work with Howwe, the one in the app included, that colleagues' assistants can read it too, for example when a manager prepares a one-to-one, and that it should be about their work, not private matters.
 3. After a yes, call `update_user` with `tenantId`, `userId`, `rev` and `description` alone, between 2 and 1024 characters.
 
 ## Language
