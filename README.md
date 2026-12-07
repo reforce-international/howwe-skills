@@ -51,4 +51,4 @@ Howwe's [privacy policy](https://www.howwe.io/legal/privacy) and [terms of servi
 
 ## About
 
-Made by [Howwe Technologies](https://howwe.io). MIT license. To change the skills or build the packages, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Made by [Howwe Technologies](https://howwe.io). Licensed under [Apache 2.0](LICENSE). To change the skills or build the packages, see [CONTRIBUTING.md](CONTRIBUTING.md).

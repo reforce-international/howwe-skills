@@ -11,6 +11,8 @@ The skills use the Howwe MCP server (`https://api.howwe.io/v1/mcp`). Every user 
 ```
 README.md                         the listing customers read
 CONTRIBUTING.md                   this file
+LICENSE                           Apache License 2.0, also set in both plugin.json files
+NOTICE                            copyright notice that copies must keep
 skills/<name>/SKILL.md            the skill (open Agent Skills format)
 skills/<name>/references/         Howwe methodology the skill reads
 skills/<name>/agents/openai.yaml  optional ChatGPT display metadata
