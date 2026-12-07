@@ -4,15 +4,15 @@ Skills for working with Howwe in Claude, ChatGPT and Microsoft Copilot. One sour
 
 The skills use the Howwe MCP server (`https://api.howwe.io/v1/mcp`). Every user signs in with their own Howwe account.
 
-`README.md` is for customers: Anthropic's directory shows it as the plugin's listing. Keep it about what the plugin does and what it connects to, at least 40 words outside code blocks, and put everything about building and publishing here.
+`README.md` is for customers: Anthropic's directory shows it as the plugin's listing. Keep it about what the plugin does and what it connects to, at least 40 words outside code blocks, with full GitHub links rather than relative ones, since the directory may show it outside GitHub. Put everything about building and publishing here.
 
 ## Structure
 
 ```
 README.md                         the listing customers read
 CONTRIBUTING.md                   this file
-LICENSE                           Apache License 2.0, also set in both plugin.json files
-NOTICE                            copyright notice that copies must keep
+LICENSE                           Apache License 2.0, named in both plugin.json files and the README
+NOTICE                            attribution that copies must keep (Apache 2.0, section 4(d))
 skills/<name>/SKILL.md            the skill (open Agent Skills format)
 skills/<name>/references/         Howwe methodology the skill reads
 skills/<name>/agents/openai.yaml  optional ChatGPT display metadata
@@ -29,6 +29,8 @@ tools.snapshot.json               known MCP tool names for the contract test
 Each AI vendor that takes an uploaded package has a folder of its own: the package's sources, a `build.sh` that writes `dist/<vendor>/`, and a README on publishing it. Claude is the exception: it installs the plugin straight from this repository, and its directory and marketplaces need the skills as real files inside the plugin's folder, without symbolic links. So the Claude plugin is the repository root and reads `skills/` where it is, instead of keeping a second copy of every skill in a folder of its own.
 
 `agents/openai.yaml` stays in each skill, since that is where OpenAI's tools look for it.
+
+`LICENSE` and `NOTICE` travel with every package that may hold them. The Claude plugin is the repository root, so it has both. `scripts/build.sh` puts them in each skill's zip as `LICENSE.txt` and `NOTICE.txt`, since skill uploads such as Microsoft's list the file types they take by extension, `.txt` among them. `openai/build.sh` puts them at the root of the OpenAI ZIP: OpenAI's documentation names the files a plugin root holds and sets no rule against others. The Microsoft 365 app package holds only what its manifest declares, since Microsoft's [packaging guidance](https://learn.microsoft.com/en-us/plugins/package-plugin) allows no unrelated artifacts in it.
 
 ## Install
 
