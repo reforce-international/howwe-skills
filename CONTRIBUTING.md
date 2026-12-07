@@ -80,7 +80,7 @@ The builds copy only the files git tracks, as they are in the working tree (`scr
 
 CI runs the latest Claude CLI on purpose: like the weekday run against the MCP server, it shows early when the directory's rules change. If it turns `main` red with no change here, fix what it reports, or pin the CLI's version in `ci.yml` until you have.
 
-The MCP server does rename and replace tools: in November 2026 the goal tools took the app's words and the single-item write tools became batch tools (`create_activity` became `create_activities`, `complete_item` became `complete_items`). Without the secret, CI cannot see such a change, so run `HOWWE_MCP_TOKEN=... python3 scripts/check_tools.py` against the live server before merging, and refresh the snapshot with `--update-snapshot`. Customers on ChatGPT and Copilot install the zips by hand, so tell them to upload new ones after a release.
+The MCP server does rename and replace tools: in November 2026 the goal tools took the app's words and the single-item write tools became batch tools (`create_activity` became `create_activities`, `complete_item` became `complete_items`). Without the secret, CI cannot see such a change, so run `HOWWE_MCP_TOKEN=... python3 scripts/check_tools.py` against the live server before merging, and refresh the snapshot with `--update-snapshot`. When the snapshot gains a tool, check whether it sends email, changes access or deletes, and if it does, add it to "What the Howwe connector can do" in `plugin/README.md`: Anthropic's directory refuses a version whose server has such tools undescribed. Customers on ChatGPT and Copilot install the zips by hand, so tell them to upload new ones after a release.
 
 ## Publishing
 

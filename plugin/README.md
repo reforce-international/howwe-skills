@@ -38,11 +38,21 @@ You need a Howwe account. In Claude Code you can also install the plugin straigh
 /plugin install howwe@howwe
 ```
 
+## What the Howwe connector can do
+
+The skills use only part of the Howwe MCP server: they read your Howwe data and, after your yes, report progress and outcomes, make and complete commitments, add activities, mark activities and milestones as done, and save your own role. Outside the skills, Claude can call any of the server's tools when a request calls for them, and some of them do more:
+
+- **Send email.** Adding a user sends them a welcome mail, with a link to set a password or sign in. Changing a user's email address sends a mail to the new address asking them to verify it.
+- **Change access.** Add people as users of your Howwe organization, change a user's sign-in email address, put users on teams or take them off, and give or take the team leader and team admin roles. Those roles let a user change a team, its work, its members and their roles, and add users, and a team leader may do the same in every team under theirs. Create teams and move them in the team hierarchy, which changes which team leaders reach them.
+- **Delete for good.** Delete activities, aggregate targets, milestones and initiatives, and the reports and commitments on an activity. Deleting an aggregate target also deletes its member activities that hold no commitments or reports and support nothing else. Nothing brings a deleted item back. Archiving, which the server also does, can be undone.
+
+The skills' rule to show each change and wait for your yes does not cover those calls, though the tools tell Claude to confirm new users' addresses, a changed email address and a team role with you first, and to archive rather than delete unless you ask for deletion. Each tool acts as the Howwe account you signed in with and does only what that account may do in the Howwe app: adding users and changing other people or teams take the tenant admin, team leader or team admin role Howwe requires for it. No Howwe tool makes anything public or handles payments.
+
 ## Your data
 
 - **One connection.** The plugin connects to Howwe's MCP server at `https://api.howwe.io/v1/mcp` and nothing else. Claude reads and writes through it as the account you signed in with, so it sees and changes only what that account may see and change in the Howwe app.
 - **No programs of its own.** The plugin is skills, written instructions that Claude follows, and the Howwe connector. It has no scripts, hooks or programs. When you ask for a file, Claude makes it with its own tools, as it would without the plugin.
-- **Changes only after your yes.** Before the skills change anything in Howwe, Claude shows exactly what it will write and waits for you to confirm. The skills never create users, delete or archive anything.
+- **Changes only after your yes.** Before the skills change anything in Howwe, Claude shows exactly what it will write and waits for you to confirm. The skills never send email, create users, delete or archive anything.
 - **Reports stay yours.** A report made as a web page is published as a link that only you can open until you share it, when your Claude app can publish one. Otherwise it comes as a file, like PowerPoint, Word and PDF reports.
 - **Your role, only with your yes.** Claude may offer once to save a sentence or two about your role. After you say yes, it is saved in Howwe as context for the AI assistants that work with Howwe. Assistants used by colleagues in your Howwe organization can read it too, for example when your manager prepares a one-to-one with you, so keep it about your work.
 - **The customer profile stays with you.** It is saved where you choose: as a project file, a document you attach, or in Claude's memory.
