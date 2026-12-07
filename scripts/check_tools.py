@@ -70,7 +70,7 @@ def main():
 
     missing = []
     for skill in sorted((ROOT / "plugin" / "skills").glob("*/**/*.md")):
-        for name in sorted(set(TOOL_REF.findall(skill.read_text()))):
+        for name in sorted(set(TOOL_REF.findall(skill.read_text(encoding="utf-8")))):
             if name not in tools:
                 missing.append(f"{skill.relative_to(ROOT)}: `{name}`")
 

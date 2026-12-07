@@ -31,9 +31,9 @@ tools.snapshot.json                      known MCP tool names for the contract t
 
 Each AI vendor that takes an uploaded package has a folder of its own: the package's sources, a `build.sh` that writes `dist/<vendor>/`, and a README on publishing it. Claude is the exception: it installs the plugin straight from this repository, and its directory and marketplaces need the skills as real files inside the plugin's folder, without symbolic links. So the skills live in `plugin/skills/`, and the other vendors' builds copy them from there, instead of keeping a second copy of every skill.
 
-Anthropic's directory checks everything in `plugin/`. Keep scripts, checks, code that reads credentials and the other vendors' packages outside it: the portal's validation takes no scripts from a publisher that is not verified, and holds code that reads credentials for review. `scripts/check_plugin.py` lets only Markdown, JSON, YAML and PNG files, `LICENSE` and `NOTICE` into `plugin/`, since `claude plugin validate` does not check this.
+Anthropic's directory checks everything in `plugin/`. Keep scripts, checks, code that reads credentials and the other vendors' packages outside it: the portal's validation takes no scripts from a publisher that is not verified, and holds code that reads credentials for review. `scripts/check_plugin.py` keeps `plugin/` to the layout above, and `plugin.json` and `.mcp.json` to descriptive fields and the remote Howwe server, since `claude plugin validate` takes hooks, commands and local servers that run programs on the user's computer.
 
-`agents/openai.yaml` stays in each skill, since that is where OpenAI's tools look for it. It is the one piece of another vendor's package inside `plugin/`: plain YAML that Claude ignores. The Microsoft build leaves it out.
+`agents/openai.yaml` stays in each skill, since that is where OpenAI's tools look for it. It is the one piece of another vendor's package inside `plugin/`: plain YAML that Claude ignores. `microsoft/build.sh` leaves it out.
 
 `LICENSE` and `NOTICE` travel with every package that may hold them. `plugin/` holds copies of both, since the directory reads only that folder, and `scripts/check_shared.sh` checks that they equal the root files. `scripts/build.sh` puts them in each skill's zip as `LICENSE.txt` and `NOTICE.txt`, since skill uploads such as Microsoft's list the file types they take by extension, `.txt` among them. `openai/build.sh` puts them at the root of the OpenAI ZIP: OpenAI's documentation names the files a plugin root holds and sets no rule against others. The Microsoft 365 app package holds only what its manifest declares, since Microsoft's [packaging guidance](https://learn.microsoft.com/en-us/plugins/package-plugin) allows no unrelated artifacts in it.
 
@@ -74,7 +74,9 @@ bash openai/build.sh                   # the OpenAI plugin, dist/openai/howwe.zi
 bash microsoft/build.sh                # the Microsoft 365 app package, dist/microsoft/howwe.zip
 ```
 
-CI runs all of them on pushes to `main`, on pull requests and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`.
+CI runs all of them on pushes to `main`, on pull requests and every weekday morning. With the `HOWWE_MCP_TOKEN` secret set, the contract test checks against the live server; without it, against `tools.snapshot.json`. The contract test runs in a CI job of its own, since the secret must never share a job with the packages fetched from npm, and so do the builds, so that nothing fetched from npm can change the packages CI uploads.
+
+The builds copy only the files git tracks, as they are in the working tree (`scripts/copy_tracked.sh`), so a stray script, notes or `.DS_Store` never goes into a package unchecked. They need a git clone, not a downloaded ZIP. `microsoft/build.sh` also stops when its package holds anything its manifest does not declare.
 
 CI runs the latest Claude CLI on purpose: like the weekday run against the MCP server, it shows early when the directory's rules change. If it turns `main` red with no change here, fix what it reports, or pin the CLI's version in `ci.yml` until you have.
 

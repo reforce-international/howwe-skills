@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Checks SKILL.md frontmatter against the rules claude.ai and Anthropic's directory apply.
 
+- every skill folder has a SKILL.md, in UTF-8 without a byte order mark
 - the frontmatter holds name and description, one line each, and nothing else
 - name matches the skill's folder, in lowercase letters, digits and hyphens, at most 64 characters
 - description is in single quotes, with each apostrophe in it written twice, so that YAML
@@ -19,9 +20,21 @@ NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 SINGLE_QUOTED = re.compile(r"'((?:[^']|'')*)'")
 
 errors = []
-for skill in sorted((ROOT / "plugin" / "skills").glob("*/SKILL.md")):
+for folder in sorted(p for p in (ROOT / "plugin" / "skills").iterdir() if p.is_dir()):
+    skill = folder / "SKILL.md"
     rel = skill.relative_to(ROOT)
-    m = re.match(r"^---\n(.*?)\n---\n", skill.read_text(), re.S)
+    if not skill.is_file():
+        errors.append(f"{rel}: missing")
+        continue
+    try:
+        text = skill.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        errors.append(f"{rel}: not UTF-8")
+        continue
+    if text.startswith("\ufeff"):
+        errors.append(f"{rel}: starts with a byte order mark, which skill uploads such as Copilot Studio's reject")
+        continue
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not m:
         errors.append(f"{rel}: no frontmatter")
         continue
@@ -38,10 +51,12 @@ for skill in sorted((ROOT / "plugin" / "skills").glob("*/SKILL.md")):
     if extra:
         errors.append(f"{rel}: frontmatter holds {', '.join(extra)}; keep it to name and description")
 
-    name = fields.get("name", "")
-    if name != skill.parent.name:
-        errors.append(f"{rel}: name '{name}' does not match folder '{skill.parent.name}'")
-    if not NAME.fullmatch(name) or len(name) > 64:
+    name = fields.get("name")
+    if name is None:
+        errors.append(f"{rel}: name missing")
+    elif name != folder.name:
+        errors.append(f"{rel}: name '{name}' does not match folder '{folder.name}'")
+    elif not NAME.fullmatch(name) or len(name) > 64:
         errors.append(f"{rel}: name must be lowercase letters, digits and hyphens, at most 64 characters")
 
     if "description" not in fields:
