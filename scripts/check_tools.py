@@ -69,7 +69,7 @@ def main():
         tools, source = set(json.loads(SNAPSHOT.read_text())), SNAPSHOT.name
 
     missing = []
-    for skill in sorted((ROOT / "skills").glob("*/**/*.md")):
+    for skill in sorted((ROOT / "plugin" / "skills").glob("*/**/*.md")):
         for name in sorted(set(TOOL_REF.findall(skill.read_text()))):
             if name not in tools:
                 missing.append(f"{skill.relative_to(ROOT)}: `{name}`")

@@ -1,6 +1,6 @@
 ---
 name: status-report
-description: Status report on a business unit's strategy execution for its own leadership team, built from live Howwe data in the customer's own management language: goals, initiatives, milestones, execution per owner and team, and decisions for the leadership meeting. Use for "status report", "execution report", "report to the leadership team", "how are we doing against the plan", "lägesrapport", "exekveringsrapport", "rapport till LG".
+description: 'Status report on a business unit''s strategy execution for its own leadership team, built from live Howwe data in the customer''s own management language: goals, initiatives, milestones, execution per owner and team, and decisions for the leadership meeting. Use for "status report", "execution report", "report to the leadership team", "how are we doing against the plan", "lägesrapport", "exekveringsrapport", "rapport till LG".'
 ---
 
 # Status report

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the Microsoft 365 app package for the Copilot connector: dist/microsoft/howwe.zip.
 # The archive root is microsoft/package/ (manifest.json, color.png, outline.png). With --with-skills
-# it also holds skills/, each declared in the manifest's agentSkills.
+# it also holds skills/, each declared in the manifest's agentSkills, without the ChatGPT
+# metadata in each skill's agents/, since the package holds only what its manifest declares.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 with_skills=false
@@ -15,7 +16,8 @@ stage="$out/package"
 rm -rf "$out" && mkdir -p "$stage"
 cp -R microsoft/package/. "$stage/"
 if $with_skills; then
-  cp -R skills "$stage/"
+  cp -R plugin/skills "$stage/"
+  rm -rf "$stage"/skills/*/agents
   python3 - "$stage" <<'EOF'
 import json, sys
 from pathlib import Path

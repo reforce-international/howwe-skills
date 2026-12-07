@@ -1,6 +1,6 @@
 ---
 name: initiative-status
-description: Summarize how a Howwe initiative is progressing, using Howwe's best practice for strategy execution. Use when someone asks how an initiative, objective or strategic bet is going, whether it is on track, or what needs attention before a review.
+description: 'Summarize how a Howwe initiative is progressing, using Howwe''s best practice for strategy execution. Use when someone asks how an initiative, objective or strategic bet is going, whether it is on track, or what needs attention before a review.'
 ---
 
 # Initiative status

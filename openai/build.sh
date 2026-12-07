@@ -17,7 +17,7 @@ stage="$out/package"
 rm -rf "$out" && mkdir -p "$stage"
 cp -R openai/package/. "$stage/"
 cp LICENSE NOTICE "$stage/"
-if $with_skills; then cp -R skills "$stage/"; fi
+if $with_skills; then cp -R plugin/skills "$stage/"; fi
 python3 -m json.tool "$stage/plugin.json" >/dev/null
 python3 -m json.tool "$stage/mcp.json" >/dev/null
 (cd "$stage" && zip -qr ../howwe.zip . -x '*.DS_Store')

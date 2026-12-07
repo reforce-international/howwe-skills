@@ -1,6 +1,6 @@
 ---
 name: my-week
-description: Personal overview for anyone working in Howwe, not only managers. What is late, what is due in the next few days and what I have committed to, with the goal or initiative each item moves. Use for "my week", "what do I need to do", "what is late", "what have I promised", "what is on my plate", "min vecka", "vad ska jag göra", "vad har jag lovat", "vad är sent".
+description: 'Personal overview for anyone working in Howwe, not only managers. What is late, what is due in the next few days and what I have committed to, with the goal or initiative each item moves. Use for "my week", "what do I need to do", "what is late", "what have I promised", "what is on my plate", "min vecka", "vad ska jag göra", "vad har jag lovat", "vad är sent".'
 ---
 
 # My week

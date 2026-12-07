@@ -11,9 +11,9 @@ out="$PWD/dist/skills"
 rm -rf "$out" && mkdir -p "$out"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-for dir in skills/*/; do
+for dir in plugin/skills/*/; do
   name=$(basename "$dir")
-  cp -R "skills/$name" "$stage/"
+  cp -R "plugin/skills/$name" "$stage/"
   cp LICENSE "$stage/$name/LICENSE.txt"
   cp NOTICE "$stage/$name/NOTICE.txt"
   (cd "$stage" && zip -qr "$out/${name}.zip" "$name" -x '*.DS_Store')

@@ -7,11 +7,18 @@ on:
   schedule:
     - cron: "17 5 * * 1-5"  # weekdays, catches renamed tools in the MCP server
 
+# CI only reads the repository. Its token can write nothing, and checkout leaves it off the disk,
+# since the steps below run packages fetched from npm.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -19,6 +26,8 @@ jobs:
         run: python scripts/check_descriptions.py
       - name: Shared references identical
         run: bash scripts/check_shared.sh
+      - name: Plugin folder holds only the plugin
+        run: python scripts/check_plugin.py
       - name: Tool contract test
         env:
           HOWWE_MCP_TOKEN: ${{ secrets.HOWWE_MCP_TOKEN }}
@@ -26,8 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate Claude plugin
-        run: npx -y @anthropic-ai/claude-code plugin validate .
+      # The latest Claude CLI on purpose, so that new directory rules show up early.
+      - name: Validate Claude marketplace
+        run: npx -y @anthropic-ai/claude-code plugin validate . --strict
+      - name: Validate Claude plugin by the directory's rules
+        run: npx -y @anthropic-ai/claude-code plugin validate plugin --profile directory --strict
       - name: Build skill zips
         run: bash scripts/build.sh
       - name: Build OpenAI plugin zip
