@@ -1,6 +1,6 @@
 ---
 name: stand-up-brief
-description: Short brief per team before its acceleration meeting (Strategy Stand-up), from live Howwe data and with the name the customer gives the meeting. What has happened since the last meeting, what is late or due soon, which goals and initiatives it affects, and what to decide. Short enough to read aloud. Use for "prepare the stand-up", "brief for our acceleration meeting", "before the meeting", "underlag inför stand-up", "förbered strategimötet", "inför accelerationsmötet".
+description: 'Short brief per team before its acceleration meeting (Strategy Stand-up), from live Howwe data and with the name the customer gives the meeting. What has happened since the last meeting, what is late or due soon, which goals and initiatives it affects, and what to decide. Short enough to read aloud. Use for "prepare the stand-up", "brief for our acceleration meeting", "before the meeting", "underlag inför stand-up", "förbered strategimötet", "inför accelerationsmötet".'
 ---
 
 # Stand-up brief

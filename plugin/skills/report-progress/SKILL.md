@@ -1,6 +1,6 @@
 ---
 name: report-progress
-description: Update Howwe from the conversation, always showing the changes and waiting for a yes before writing. Report progress or an outcome on an activity, report a goal's actual, commit to activities for the coming period, tick off kept commitments, add new activities, mark activities or milestones as done, or save your own role and responsibility. Use for "report our progress", "log that we did", "we reached", "we did what we promised", "mark the milestone as done", "add an activity", "commit to an activity", "what we will do before the next stand-up", "save my role", "update my role", "rapportera utfall", "bocka av", "klarmarkera", "lägg upp en aktivitet", "vi har nått", "spara min roll", "uppdatera min roll".
+description: 'Update Howwe from the conversation, always showing the changes and waiting for a yes before writing. Report progress or an outcome on an activity, report a goal''s actual, commit to activities for the coming period, tick off kept commitments, add new activities, mark activities or milestones as done, or save your own role and responsibility. Use for "report our progress", "log that we did", "we reached", "we did what we promised", "mark the milestone as done", "add an activity", "commit to an activity", "what we will do before the next stand-up", "save my role", "update my role", "rapportera utfall", "bocka av", "klarmarkera", "lägg upp en aktivitet", "vi har nått", "spara min roll", "uppdatera min roll".'
 ---
 
 # Report progress

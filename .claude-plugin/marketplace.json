@@ -4,10 +4,13 @@
     "name": "Howwe Technologies",
     "url": "https://howwe.io"
   },
+  "metadata": {
+    "description": "Howwe's plugin for Claude: skills for strategy execution and the Howwe MCP connector."
+  },
   "plugins": [
     {
       "name": "howwe",
-      "source": "./",
+      "source": "./plugin",
       "description": "Strategy execution with Howwe: skills and the Howwe MCP connector."
     }
   ]

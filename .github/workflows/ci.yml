@@ -7,11 +7,34 @@ on:
   schedule:
     - cron: "17 5 * * 1-5"  # weekdays, catches renamed tools in the MCP server
 
+# CI only reads the repository: its token can write nothing, and checkout leaves it off the disk.
+# A job that needs more must say so in a permissions block of its own, which replaces this one.
+permissions:
+  contents: read
+
 jobs:
-  check:
+  # The contract test holds the only secret, so it runs in a job of its own: a job's steps can
+  # read each other's secrets, and the validate job runs packages fetched from npm.
+  contract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tool contract test
+        env:
+          HOWWE_MCP_TOKEN: ${{ secrets.HOWWE_MCP_TOKEN }}
+        run: python scripts/check_tools.py
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -19,15 +42,34 @@ jobs:
         run: python scripts/check_descriptions.py
       - name: Shared references identical
         run: bash scripts/check_shared.sh
-      - name: Tool contract test
-        env:
-          HOWWE_MCP_TOKEN: ${{ secrets.HOWWE_MCP_TOKEN }}
-        run: python scripts/check_tools.py
+      - name: Plugin folder holds only the plugin
+        run: python scripts/check_plugin.py
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate Claude plugin
-        run: npx -y @anthropic-ai/claude-code plugin validate .
+      # The latest Claude CLI on purpose, so that new directory rules show up early. Installed
+      # once, so that the version it prints is the one that validates.
+      - name: Install the Claude CLI
+        run: |
+          npm install --global @anthropic-ai/claude-code@latest
+          claude --version
+      - name: Validate Claude marketplace
+        run: claude plugin validate . --strict
+      - name: Validate Claude plugin by the directory's rules
+        run: claude plugin validate plugin --profile directory --strict
+
+  # The packages are built and uploaded in a job without npm, so that nothing fetched from npm
+  # can change them. The packages with skills are built after the upload, so that they never take
+  # the place of the packages uploaded. Each build stops if its package holds what it should not.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Build skill zips
         run: bash scripts/build.sh
       - name: Build OpenAI plugin zip
@@ -38,3 +80,7 @@ jobs:
         with:
           name: packages
           path: dist/**/*.zip
+      - name: Build OpenAI plugin zip with skills
+        run: bash openai/build.sh --with-skills
+      - name: Build Microsoft 365 app package with skills
+        run: bash microsoft/build.sh --with-skills
