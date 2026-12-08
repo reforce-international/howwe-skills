@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.30/MicrosoftTeams.schema.json",
   "manifestVersion": "1.30",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "afb51146-9d6e-44e6-a37f-4e2edd19d5d4",
   "developer": {
     "name": "Howwe Technologies AB",
@@ -14,7 +14,7 @@
   },
   "description": {
     "short": "Your Howwe goals, initiatives and commitments, live in Copilot",
-    "full": "Howwe is where your organization runs its strategy: the strategic plan, goals, initiatives and milestones, and the activities teams commit to at their recurring acceleration meetings. This connector brings your Howwe account into Microsoft 365 Copilot, so you can ask about that work and keep it up to date in plain language.\n\nAsk what is on your plate and what is overdue, how a goal or initiative is progressing, what your team committed to at its last acceleration meeting, or for an overview of the strategic plan. When you ask it to, it also reports progress and goal actuals, makes and completes commitments, creates and updates initiatives, milestones, activities and goals, and manages teams and their members. By default, Copilot asks before it changes anything.\n\nYou sign in with your own Howwe account. The connector sees and changes only what that account may see and change in Howwe."
+    "full": "Howwe is where your organization runs its strategy: the strategic plan, goals, initiatives and milestones, and the activities teams commit to at their recurring acceleration meetings. This connector brings your Howwe account into Microsoft 365 Copilot, so you can ask about that work and keep it up to date in plain language.\n\nAsk what is on your plate and what is overdue, how a goal or initiative is progressing, what your team committed to at its last acceleration meeting, or for an overview of the strategic plan. When you ask it to, it also reports progress and goal actuals, makes and completes commitments, creates and updates initiatives, milestones, activities and goals, and manages teams and their members. By default, Copilot asks before it changes anything.\n\nYou sign in with your own Howwe account. The connector sees and changes only what that account may see and change in Howwe.\n\nNew to Howwe? Book a demo at https://www.howwe.io/#book-demo. To get started, see how to connect at https://www.howwe.io/mcp. For help, visit https://help.howwe.io, or contact us at help@howwe.io."
   },
   "icons": {
     "color": "color.png",
