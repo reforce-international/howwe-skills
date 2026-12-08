@@ -23,7 +23,7 @@ Submit it in [Partner Center](https://partner.microsoft.com) under the federated
 - Microsoft's submission page speaks of read-only search and fetch tools, while its overview of federated connectors supports tools that write. Confirm with Microsoft that the gallery takes ours, which do both.
 - Raise `version` in `package/manifest.json` for every upload, and never change `id`.
 - The description, in the manifest and in the listing, must link to signing up, getting started, contact and help; certification refused 1.0.0 for lacking them. 1.0.1 links to `https://www.howwe.io/#book-demo`, `https://www.howwe.io/mcp`, `https://help.howwe.io` and `help@howwe.io`.
-- Every listing screenshot needs a caption that names the feature it shows. `copilot_screenshot_captioned_1366x768.png` is `copilot_screenshot_1366x768.png` with one.
+- Every listing screenshot needs a caption that names the feature it shows, as `copilot_screenshot_captioned_1366x768.png` has.
 - The reviewers try every tool with the test account, so it must be a tenant admin in its tenant, which must have AI and the MCP server on. Without the admin role, `create_initiatives` and `create_teams` are refused (`wrong_role`), and most of the tools that write cannot be tried.
 - `--with-skills` adds `skills/`, without each skill's `agents/` folder of ChatGPT metadata, and declares each skill in `agentSkills`, at most 20 skills with at most 20 files besides `SKILL.md` each. That is how a Microsoft 365 plugin carries skills. Confirm with Microsoft that a gallery connector may.
 
