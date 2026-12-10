@@ -27,6 +27,8 @@ openai/                                  the OpenAI plugin: its package, build a
 microsoft/                               the Microsoft 365 Copilot connector: its package, build and publishing notes
 scripts/                                 checks, and the zips per skill
 tools.snapshot.json                      known MCP tool names for the contract test
+CLAUDE.md, .claude/                      for Claude Code in this repository: the review rules and the /pr-review skill
+.github/workflows/                       CI, and Claude's review of pull requests (needs the CLAUDE_CODE_OAUTH_TOKEN secret)
 ```
 
 Each AI vendor that takes an uploaded package has a folder of its own: the package's sources, a `build.sh` that writes `dist/<vendor>/`, and a README on publishing it. Claude is the exception: it installs the plugin straight from this repository, and its directory and marketplaces need the skills as real files inside the plugin's folder, without symbolic links. So the skills live in `plugin/skills/`, and the other vendors' builds copy them from there, instead of keeping a second copy of every skill.
@@ -85,6 +87,15 @@ The MCP server does rename and replace tools: in November 2026 the goal tools to
 ## Publishing
 
 **Claude.** Merging to `main` publishes to the marketplaces that read this repository. In Anthropic's directory the plugin is a submission of its own, a plugin bundle from this repository with `plugin` as the plugin path, separate from the Howwe connector's listing. Submitted from the same organization as the connector, the two can be paired. Submit and follow it at [claude.ai/directory/manage](https://claude.ai/directory/manage). Once listed, the directory scans each new commit on `main`, and a version that passes goes live according to the plugin's publish setting: by default, someone selects **Publish** in the portal and an Anthropic reviewer publishes it. The directory runs more checks than `claude plugin validate`, so validate a branch in the portal before merging a change to `plugin/` that is more than text. Raise `version` in `plugin/.claude-plugin/plugin.json` with every release.
+
+What the directory's policy check refuses, as it reported on a failed submission in December 2026. It reads every file in `plugin/` and matches words, so a harmless phrase can fail a version; it names a file but not the words.
+
+- Install steps, shell and download commands, package manager names, variables, and the names of settings or credentials files.
+- Web addresses, bare domains and email addresses.
+- Hook names, names of agent instruction files, command-line options of Claude Code, and steps that start another AI agent.
+- Character codes, configuration placeholders in a skill's text, and links that are not plain `[text](target)`.
+
+The first two may stay in `plugin/README.md` and `plugin/LICENSE`, and addresses in the link fields of `plugin.json` and `.mcp.json`. Nowhere else: not in a skill, its references, `NOTICE` or a description. `claude plugin validate` does not run this check, so only the portal shows whether a change passes.
 
 **OpenAI.** See [`openai/README.md`](openai/README.md). Merging does not publish there: every new package is reviewed.
 

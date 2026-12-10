@@ -1,0 +1,78 @@
+name: Claude Code Review
+
+# One review definition, the /pr-review skill (.claude/skills/pr-review/SKILL.md), run at two depths:
+# - full: when a PR is opened, reopened or marked ready for review, and on demand with a top-level PR comment that
+#   starts with `@claude review`. The built-in /code-review runs, and Claude posts what survives checking.
+# - incremental: on every other push. One pass over the commits since the last reviewed one (the summary records its
+#   sha), after reading the earlier threads and the author's replies, so answered points are not raised again.
+# What a review reports and how severe it is: .claude/review.md. The action restores CLAUDE.md and .claude/ from the
+# base branch, so a pull request is reviewed by the base branch's rules, not its own.
+# The design is howwe-backend's (reforce-international/howwe-backend#2044), copied from ai-integrator-api; keep them in step.
+# This repository is public, so every comment the review posts can be read by anyone. A pull request from a fork gets
+# no secret, so its pushes are skipped rather than reviewed. `@claude review` on one still runs, with the secret, on the
+# fork's content: the action refuses a commenter without write access, so only ask for it after reading the change.
+on:
+  pull_request:
+    # A draft is skipped (see the job's `if`), so ready_for_review is what reviews it once it is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+jobs:
+  claude-review:
+    # A bot's comment never asks for a review, and Dependabot's pull requests are skipped: the action refuses a bot
+    # actor, and Dependabot runs do not get the secret. claude.yml leaves out exactly the comments this condition takes.
+    if: |
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.actor != 'dependabot[bot]' &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open' &&
+        github.event.comment.user.type != 'Bot' && startsWith(github.event.comment.body, '@claude review'))
+    # One review at a time per PR, and a running review is never cancelled: a push during a full review queues its
+    # incremental review, which then starts from the commit the full review recorded. GitHub keeps one queued run per
+    # group, so a newer queued review replaces an older queued one; a replaced `@claude review` has to be asked for
+    # again. At job level, not workflow level, so the comments this job skips never join the group.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+      actions: read # Lets Claude read CI results on the PR
+
+    steps:
+      # Full history: the review compares against origin/<base> and walks the commits since the last review. With
+      # fetch-depth 1 there was no merge base, and the reviewer fell back to reading the last commit alone.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # As in ci.yml: the job's token stays off the disk. The action sets up its own git authentication.
+          persist-credentials: false
+
+      - name: Run Claude Code Review
+        id: claude-review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+          # Forces tag mode, also for the issue_comment trigger: Claude sees the PR and answers in a tracking comment,
+          # which carries the review's summary.
+          track_progress: true
+
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+
+            Use the Skill tool to run the `pr-review` skill with the argument
+            `${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize') && 'incremental' || 'full' }}`
+            on this pull request, and follow it to the end.
+
+          # The action's base tools (Read, Grep, Glob, ...) are always included; --allowed-tools only adds to them:
+          # Agent/Task and Skill for the review, read-only git and gh for the history and the earlier threads.
+          claude_args: >-
+            --model opus
+            --allowed-tools "mcp__github_inline_comment__create_inline_comment,Agent,Task,Skill,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr list:*),Bash(gh pr comment:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number || github.event.issue.number }}/comments:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(git ls-files:*),Bash(git status:*)"
